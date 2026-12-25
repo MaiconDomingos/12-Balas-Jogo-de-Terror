@@ -103,6 +103,9 @@ A arma tá na gaveta da cômoda. São só 12 balas.</p>
 <div id="controlsPanel" style="display:none;position:fixed;inset:0;background:#050202;z-index:50;text-align:center;padding-top:40px">
     <br><button onclick="document.getElementById('controlsPanel').style.display='none'" style="margin-top:20px">VOLTAR</button>
 <img src="controles.png" style="width:1100px;max-width:95vw;border:1px solid #5a0000">
+<br>
+<button class="btn" onclick="alternarModo('pc')">🖱️ Mouse + teclado</button>
+<button class="btn" onclick="alternarModo('celular')">📱 Celular</button>
 </div>
 <div id="settingsPanel" style="display:none;position:fixed;inset:0;background:#050202;z-index:50;text-align:center;padding-top:25px">
 <img id="preview" src="palhaco.png" style="width:400px;max-width:80vw;border:1px solid #5a0000"><br>
@@ -127,10 +130,18 @@ Um jogo de <b>Maicom</b><br>
 <h2 id="eTitle" style="font-size:48px">FIM</h2>
 <p id="eDesc"></p>
 <button class="btn" onclick="location.reload()">JOGAR NOVAMENTE</button>
+
 </div>
 </section>
 <script>
 const $=i=>document.getElementById(i);
+let modo='pc';
+function alternarModo(novoModo){
+  modo=novoModo;
+  const mp=$('mobile-pad');
+  if(mp) mp.style.display = modo==='celular' ? 'flex' : 'none';
+  alert(modo==='celular' ? 'Modo celular ativado 📱' : 'Modo PC ativado 🖱️');
+}
 const lerp=(a,b,t)=>a+(b-a)*t;
 const ms=k=>k/3.6;
 let scene,camera,renderer,keys={},phase='menu',last=0,started=false;
