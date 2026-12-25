@@ -55,6 +55,12 @@ linear-gradient(#0a1210,#030605 70%)!important}
 #start h1{font-size:78px!important}
 #start h2{font-size:25px!important}
 #start .btn{font-size:21px!important;padding:11px 22px 11px 12px!important}
+@media(max-width:700px),(max-height:500px){
+  #start h1{font-size:34px!important;letter-spacing:3px!important}
+  #start h2{font-size:13px!important;letter-spacing:3px!important;margin:2px 0 18px 6px!important}
+  #start .btn{font-size:14px!important;padding:7px 16px 7px 10px!important}
+  #start>*{margin-left:5vw!important}
+}
 </style>
 </head>
 <body>
@@ -147,6 +153,10 @@ function alternarModo(novoModo){
   modo=novoModo;
   const mp=$('mobile-pad');
   if(mp) mp.style.display = modo==='celular' ? 'flex' : 'none';
+  if(modo==='celular'){
+  document.documentElement.requestFullscreen?.().catch(()=>{});
+  screen.orientation?.lock('landscape').catch(()=>{});
+}
   alert(modo==='celular' ? 'Modo celular ativado 📱' : 'Modo PC ativado 🖱️');
 }
 // botoes do celular fingindo ser teclado
@@ -1758,7 +1768,29 @@ renderer.domElement.requestPointerLock();
 sub('Você entrou... E gaveta, Q carta.');
 if(!started){started=true;requestAnimationFrame(animate)}
 }
-function skipHouse(){
+async function skipHouse(){
+if(localStorage.getItem('casaPaga')!=='sim'){
+if(!confirm('🔓 PULAR PRA CASA custa R$ 4,00, pagamento único.\n\nOK = gerar Pix automático\nCancelar = voltar'))return;
+try{
+alert('Gerando seu Pix, espera um pouquinho...');
+const r=await fetch('/api/criar-pix',{method:'POST'});
+const d=await r.json();
+if(!d.qr_code){alert('Erro ao gerar Pix, tenta de novo');return}
+navigator.clipboard?.writeText(d.qr_code).catch(()=>{});
+prompt('Pix copiado! Pague no app do seu banco. Se não copiou, copie daqui:',d.qr_code);
+alert('Agora vou ficar conferindo aqui. Assim que cair, libera sozinho, tá?');
+let pagou=false;
+for(let i=0;i<60;i++){
+await new Promise(s=>setTimeout(s,5000));
+const v=await fetch('/api/verificar-pix?id='+d.id);
+const vd=await v.json();
+if(vd.status==='approved'){pagou=true;break}
+}
+if(!pagou){alert('Ainda não caiu aqui. Se já pagou, clica de novo daqui a pouco.');return}
+localStorage.setItem('casaPaga','sim');
+alert('Pagamento confirmado! Liberado pra sempre 🔓✅');
+}catch(e){alert('Erro de conexão, tenta de novo');return}
+}
 audio();
 $('start').style.display='none';
 $('driveHud').style.display='none';
