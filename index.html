@@ -133,6 +133,13 @@ Um jogo de <b>Maicom</b><br>
 
 </div>
 </section>
+<div id="mobile-pad" style="display:none;position:fixed;left:0;right:0;bottom:15px;z-index:999;justify-content:space-between;padding:0 15px;pointer-events:none">
+  <div style="display:grid;grid-template-columns:55px 55px 55px;gap:5px;pointer-events:auto">
+    <span></span><button class="btn" data-key="w">▲</button><span></span>
+    <button class="btn" data-key="a">◀</button><button class="btn" data-key="s">▼</button><button class="btn" data-key="d">▶</button>
+  </div>
+  <button class="btn" id="mob-fire" style="pointer-events:auto;width:80px;height:80px;border-radius:50%">ATIRAR</button>
+</div>
 <script>
 const $=i=>document.getElementById(i);
 let modo='pc';
@@ -142,6 +149,39 @@ function alternarModo(novoModo){
   if(mp) mp.style.display = modo==='celular' ? 'flex' : 'none';
   alert(modo==='celular' ? 'Modo celular ativado 📱' : 'Modo PC ativado 🖱️');
 }
+// botoes do celular fingindo ser teclado
+document.querySelectorAll('[data-key]').forEach(b=>{
+  const k=b.dataset.key;
+  const apertar=e=>{e.preventDefault();dispatchEvent(new KeyboardEvent('keydown',{key:k}));};
+  const soltar=e=>{e.preventDefault();dispatchEvent(new KeyboardEvent('keyup',{key:k}));};
+  b.addEventListener('touchstart',apertar,{passive:false});
+  b.addEventListener('touchend',soltar,{passive:false});
+  b.addEventListener('mousedown',apertar);
+  b.addEventListener('mouseup',soltar);
+});
+
+// botao atirar fingindo ser clique do mouse
+const bf=$('mob-fire');
+bf.addEventListener('touchstart',e=>{e.preventDefault();dispatchEvent(new MouseEvent('mousedown'));},{passive:false});
+bf.addEventListener('touchend',e=>{e.preventDefault();dispatchEvent(new MouseEvent('mouseup'));},{passive:false});
+
+// arrastar o dedo na tela pra olhar pros lados
+let ultimoX=null,ultimoY=null;
+addEventListener('touchstart',e=>{
+  if(modo!=='celular'||e.target.closest('button'))return;
+  ultimoX=e.touches[0].clientX;ultimoY=e.touches[0].clientY;
+},{passive:true});
+addEventListener('touchmove',e=>{
+  if(modo!=='celular'||ultimoX===null||e.target.closest('button'))return;
+  const x=e.touches[0].clientX,y=e.touches[0].clientY;
+  const ev=new MouseEvent('mousemove');
+  Object.defineProperty(ev,'movementX',{value:(x-ultimoX)*2});
+  Object.defineProperty(ev,'movementY',{value:(y-ultimoY)*2});
+  dispatchEvent(ev);
+  ultimoX=x;ultimoY=y;
+},{passive:true});
+addEventListener('touchend',()=>{ultimoX=null;ultimoY=null;});
+document.body.style.touchAction='none';
 const lerp=(a,b,t)=>a+(b-a)*t;
 const ms=k=>k/3.6;
 let scene,camera,renderer,keys={},phase='menu',last=0,started=false;
