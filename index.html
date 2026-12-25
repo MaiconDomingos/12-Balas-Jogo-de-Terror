@@ -26,8 +26,7 @@ background:radial-gradient(ellipse at center,#1c0a0a,#000 78%)}
 #letter,#end{display:none}
 .paper{background:#e8dcc0;color:#2b2118;max-width:560px;padding:28px;
 border-radius:8px;text-align:left;line-height:1.65}
-.btn{background:linear-gradient(#dc2626,#7f1d1d);color:#fff;border:0;
-padding:16px 36px;border-radius:16px;font-weight:900;font-size:17px;cursor:pointer}
+.btn{background:rgba(180,20,20,.15);border:2px solid #a00;color:#f66;font-family:'Courier New',monospace;font-size:18px;letter-spacing:3px;padding:16px 36px;cursor:pointer;pointer-events:auto}
 #cross{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);
 z-index:21;display:none;font-size:22px}
 #vig{position:fixed;inset:0;z-index:15;pointer-events:none;
@@ -162,8 +161,9 @@ function alternarModo(novoModo){
 // botoes do celular fingindo ser teclado
 document.querySelectorAll('[data-key]').forEach(b=>{
   const k=b.dataset.key;
-  const apertar=e=>{e.preventDefault();dispatchEvent(new KeyboardEvent('keydown',{key:k}));};
-  const soltar=e=>{e.preventDefault();dispatchEvent(new KeyboardEvent('keyup',{key:k}));};
+ const codeOf=k.length===1?'Key'+k.toUpperCase():k;
+const apertar=e=>{e.preventDefault();dispatchEvent(new KeyboardEvent('keydown',{key:k,code:codeOf}))};
+const soltar=e=>{e.preventDefault();dispatchEvent(new KeyboardEvent('keyup',{key:k,code:codeOf}))};
   b.addEventListener('touchstart',apertar,{passive:false});
   b.addEventListener('touchend',soltar,{passive:false});
   b.addEventListener('mousedown',apertar);
